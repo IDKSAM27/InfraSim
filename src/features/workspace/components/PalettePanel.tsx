@@ -9,7 +9,7 @@ type PalettePanelProps = {
 
 export function PalettePanel({ onAddNode }: PalettePanelProps) {
   return (
-    <Panel title="Tools">
+    <Panel title="Toolbox">
       <div className="tool-list">
         {infrastructureCatalog.map((item) => (
           <button key={item.type} className="tool-card" type="button" onClick={() => onAddNode(item.type)}>
@@ -18,10 +18,12 @@ export function PalettePanel({ onAddNode }: PalettePanelProps) {
               <Badge>{item.category}</Badge>
             </span>
             <span>{item.description}</span>
+            <small>
+              {item.defaultProfile.capacityPerSecond} rps / {item.defaultProfile.baseLatencyMs} ms
+            </small>
           </button>
         ))}
       </div>
     </Panel>
   );
 }
-

@@ -1,9 +1,9 @@
-import type { Edge, Node } from '@xyflow/react';
+import type { CanvasEdge, CanvasNode } from '../domain/graph/types';
 import type { InfrastructureNodeData, TrafficProfile } from '../domain/infrastructure/types';
 
 export type SimulationInput = {
-  nodes: Node<InfrastructureNodeData>[];
-  edges: Edge[];
+  nodes: CanvasNode<InfrastructureNodeData>[];
+  edges: CanvasEdge[];
   traffic: TrafficProfile;
 };
 
@@ -26,4 +26,3 @@ export type SimulationResult = {
   bottleneckLabels: string[];
   nodeResults: NodeSimulationResult[];
 };
-

@@ -20,7 +20,7 @@ export function TrafficSettingsPanel({ traffic, onTrafficChange }: TrafficSettin
   }
 
   return (
-    <Panel title="Traffic">
+    <Panel title="Traffic profile">
       <div className="form-grid">
         <label>
           <span>Requests / second</span>
@@ -71,4 +71,3 @@ export function TrafficSettingsPanel({ traffic, onTrafficChange }: TrafficSettin
     </Panel>
   );
 }
-

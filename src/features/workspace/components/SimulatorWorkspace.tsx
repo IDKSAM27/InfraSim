@@ -11,6 +11,7 @@ import { TrafficSettingsPanel } from './TrafficSettingsPanel';
 export function SimulatorWorkspace() {
   const graph = useInfrastructureGraph();
   const [traffic, setTraffic] = useState(defaultTrafficProfile);
+  const [mobilePanel, setMobilePanel] = useState<'tools' | 'traffic' | 'metrics'>('metrics');
 
   const simulationResult = useMemo(
     () =>
@@ -22,6 +23,8 @@ export function SimulatorWorkspace() {
     [graph.edges, graph.nodes, traffic],
   );
 
+  const selectedNode = graph.nodes.find((node) => node.id === graph.selectedNodeId);
+
   return (
     <main className="workspace">
       <header className="workspace-header">
@@ -29,32 +32,72 @@ export function SimulatorWorkspace() {
           <p className="eyebrow">distributed systems playground</p>
           <h1>InfraSim</h1>
           <p>
-            Design an infrastructure path, tune traffic, and inspect where the system starts to bend.
+            Build a request path, stress it with traffic, and watch the system reveal capacity, latency,
+            and bottlenecks.
           </p>
         </div>
-        <Button type="button" variant="secondary">
-          Export design
-        </Button>
+        <div className="header-actions">
+          <Button type="button" variant="secondary" onClick={graph.resetGraph}>
+            Reset scenario
+          </Button>
+          <Button type="button" variant="primary">
+            Export design
+          </Button>
+        </div>
       </header>
 
+      <nav className="mobile-panel-tabs" aria-label="Workspace panels">
+        <button type="button" className={mobilePanel === 'tools' ? 'active' : ''} onClick={() => setMobilePanel('tools')}>
+          Tools
+        </button>
+        <button
+          type="button"
+          className={mobilePanel === 'traffic' ? 'active' : ''}
+          onClick={() => setMobilePanel('traffic')}
+        >
+          Traffic
+        </button>
+        <button
+          type="button"
+          className={mobilePanel === 'metrics' ? 'active' : ''}
+          onClick={() => setMobilePanel('metrics')}
+        >
+          Metrics
+        </button>
+      </nav>
+
       <div className="workspace-grid">
-        <aside className="workspace-sidebar">
-          <PalettePanel onAddNode={graph.addInfrastructureNode} />
-          <TrafficSettingsPanel traffic={traffic} onTrafficChange={setTraffic} />
+        <aside
+          className={[
+            'workspace-sidebar workspace-sidebar--left',
+            mobilePanel === 'tools' || mobilePanel === 'traffic' ? 'is-mobile-active' : '',
+            `mobile-mode-${mobilePanel}`,
+          ].join(' ')}
+        >
+          <div className="mobile-section mobile-section--tools">
+            <PalettePanel onAddNode={graph.addInfrastructureNode} />
+          </div>
+          <div className="mobile-section mobile-section--traffic">
+            <TrafficSettingsPanel traffic={traffic} onTrafficChange={setTraffic} />
+          </div>
         </aside>
 
         <section className="workspace-canvas" aria-label="Infrastructure canvas">
           <SimulationCanvas
             nodes={graph.nodes}
             edges={graph.edges}
-            onNodesChange={graph.onNodesChange}
-            onEdgesChange={graph.onEdgesChange}
-            onConnect={graph.onConnect}
+            selectedNodeId={graph.selectedNodeId}
+            connectionSourceId={graph.connectionSourceId}
+            result={simulationResult}
+            onMoveNode={graph.moveNode}
+            onSelectNode={graph.selectNode}
+            onStartConnection={graph.startConnection}
+            onFinishConnection={graph.finishConnection}
           />
         </section>
 
-        <aside className="workspace-sidebar">
-          <MetricsPanel result={simulationResult} />
+        <aside className={`workspace-sidebar workspace-sidebar--right ${mobilePanel === 'metrics' ? 'is-mobile-active' : ''}`}>
+          <MetricsPanel result={simulationResult} selectedNodeLabel={selectedNode?.data.label ?? null} />
         </aside>
       </div>
     </main>

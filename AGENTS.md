@@ -116,13 +116,30 @@ Rules:
 
 ## Current Project Status
 
-The first version is a foundation:
+The current version is a foundation:
 
 - React + TypeScript + Vite.
-- React Flow canvas.
+- Custom DOM/SVG canvas with project-owned graph types.
 - Tool palette.
 - Basic simulation settings.
-- Basic metrics engine.
+- Topology-aware metrics engine.
 - Clean boundaries for future expansion.
 
 Do not collapse this structure into a single component as features grow.
+
+## Canvas Direction
+
+The canvas is intentionally custom. Do not reintroduce a generic diagram library unless the project has a specific limitation that the custom canvas cannot reasonably solve.
+
+Current canvas responsibilities:
+
+- Pan and zoom.
+- Pointer-captured node dragging.
+- Snap-to-grid positioning.
+- SVG route rendering.
+- Animated traffic markers.
+- Connection handles.
+- Mini-map.
+- Mobile-safe layout.
+
+Keep canvas interaction code inside the workspace feature. Shared graph data types belong in `src/domain/graph`.

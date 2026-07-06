@@ -4,11 +4,21 @@ import { formatMilliseconds, formatNumber } from '../../../shared/utils/format';
 
 type MetricsPanelProps = {
   result: SimulationResult;
+  selectedNodeLabel: string | null;
 };
 
-export function MetricsPanel({ result }: MetricsPanelProps) {
+export function MetricsPanel({ result, selectedNodeLabel }: MetricsPanelProps) {
+  const status = result.bottleneckLabels.length > 0 ? 'Bottleneck found' : 'Stable under load';
+
   return (
     <Panel title="Simulation">
+      <div className="simulation-status">
+        <strong>{status}</strong>
+        <span>
+          {selectedNodeLabel ? `Selected: ${selectedNodeLabel}` : 'Select a node to inspect pressure.'}
+        </span>
+      </div>
+
       <div className="metric-grid">
         <Metric label="Input traffic" value={`${formatNumber(result.totalRequestsPerSecond)} rps`} />
         <Metric label="Accepted" value={`${formatNumber(result.acceptedRequestsPerSecond)} rps`} />
@@ -20,10 +30,10 @@ export function MetricsPanel({ result }: MetricsPanelProps) {
       <div className="node-results">
         <h3>Node pressure</h3>
         {result.nodeResults.map((node) => (
-          <div key={node.nodeId} className="node-result">
+          <div key={node.nodeId} className={node.isBottleneck ? 'node-result node-result--hot' : 'node-result'}>
             <span>
               <strong>{node.label}</strong>
-              <small>{node.utilizationPercent}% utilized</small>
+              <small>{node.utilizationPercent}% / {formatMilliseconds(node.estimatedLatencyMs)}</small>
             </span>
             <meter min={0} max={100} value={node.utilizationPercent} />
           </div>
@@ -41,4 +51,3 @@ function Metric({ label, value }: { label: string; value: string }) {
     </div>
   );
 }
-
